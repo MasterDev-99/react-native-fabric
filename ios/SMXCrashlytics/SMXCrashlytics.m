@@ -4,6 +4,9 @@
 @implementation SMXCrashlytics
 @synthesize bridge = _bridge;
 
+NSString *const DefaultDomain = @"com.lockehart.lib.SMXCrashlytics";
+NSInteger *const DefaultCode = 100;
+
 RCT_EXPORT_MODULE();
 
 - (dispatch_queue_t)methodQueue
@@ -14,6 +17,23 @@ RCT_EXPORT_MODULE();
 RCT_EXPORT_METHOD(log:(NSString *)message)
 {
   CLS_LOG(@"%@", message);
+}
+
+RCT_EXPORT_METHOD(recordError:(NSDictionary *)error)
+{
+    NSInteger *code;
+    NSString *domain;
+    if ([error objectForKey:@"code"])
+        code = [error[@"code"] intValue];
+    else
+        code = DefaultCode;
+    if ([error objectForKey:@"domain"])
+        domain = [error valueForKey:@"domain"];
+    else
+        domain = DefaultDomain;
+
+    NSError *error2 = [NSError errorWithDomain:domain code:code userInfo:error];
+    [[Crashlytics sharedInstance] recordError:error2];
 }
 
 RCT_EXPORT_METHOD(crash)
